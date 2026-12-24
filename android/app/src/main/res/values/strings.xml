@@ -1,0 +1,101 @@
+<resources>
+    <string name="app_name">Webcast 直播</string>
+
+    <string name="login_subtitle">登录后开始直播与互动</string>
+    <string name="register_subtitle">注册一个新账号</string>
+    <string name="hint_username">用户名（3–32 位）</string>
+    <string name="hint_password">密码（6–32 位）</string>
+    <string name="hint_nickname">昵称</string>
+    <string name="hint_title">直播间标题</string>
+    <string name="hint_danmaku">说点什么...</string>
+
+    <string name="btn_login">登录</string>
+    <string name="btn_register">注册</string>
+    <string name="btn_go_register">没有账号？去注册</string>
+    <string name="btn_go_login">已有账号？去登录</string>
+    <string name="cb_anchor">我是主播（可开播）</string>
+    <string name="btn_go_live">开播</string>
+    <string name="btn_logout">退出登录</string>
+    <string name="btn_create_room">创建直播间</string>
+    <string name="btn_creating_room">创建中…</string>
+    <string name="btn_room_created">直播间已创建 ✓</string>
+    <string name="btn_start_push">开始推流</string>
+    <string name="btn_end_push">结束直播</string>
+    <string name="btn_send">发送</string>
+    <string name="btn_retry">重试</string>
+    <string name="btn_back">返回</string>
+    <string name="btn_confirm">确定</string>
+    <string name="btn_cancel">取消</string>
+
+    <string name="tab_live">直播</string>
+    <string name="tab_following">关注</string>
+    <string name="tab_home">首页</string>
+    <string name="tab_profile">我的</string>
+    <string name="title_room_list">直播广场</string>
+    <string name="title_go_live">主播开播</string>
+    <string name="title_my_room">我的直播间</string>
+    <string name="empty_rooms">暂无直播，去开播吧</string>
+    <string name="empty_following_rooms">还没有关注的主播，去直播间点关注吧</string>
+    <string name="error_load_rooms">加载失败</string>
+
+    <string name="btn_follow">关注</string>
+    <string name="btn_followed">已关注</string>
+    <string name="btn_unfollow">取消关注</string>
+    <string name="edit_name">修改账户名</string>
+    <string name="btn_save">保存</string>
+    <string name="save_success">保存成功</string>
+    <string name="enter_room_hint">点击进入直播间</string>
+    <string name="live_badge">● 直播中</string>
+    <string name="viewers_fmt">%1$d 人观看</string>
+    <string name="fans_fmt">%1$d 粉丝</string>
+    <string name="viewers_suffix">人观看</string>
+
+    <string name="welcome_notice">欢迎来到直播间！请遵守直播规范，严禁未成年人直播或礼物消费。严禁出现违法违规、低俗色情、吸烟酗酒、人身伤害等直播内容。理性消费，如主播在直播中以不当方式诱导打赏，请谨慎辨别。切勿私下交易，谨防网络诈骗。</string>
+
+    <string name="title_profile">我的</string>
+    <string name="profile_account_info">账号信息</string>
+    <string name="label_user_id">用户 ID</string>
+    <string name="label_username">用户名</string>
+    <string name="label_nickname">昵称</string>
+    <string name="label_role">角色</string>
+    <string name="label_balance">账户余额</string>
+    <string name="role_anchor">主播</string>
+    <string name="role_viewer">观众</string>
+    <string name="my_following">我的关注</string>
+    <string name="no_following">还没有关注任何人</string>
+    <string name="following_live">直播中</string>
+    <string name="following_offline">未开播</string>
+
+    <string name="gift_title">礼物</string>
+    <string name="gift_balance_fmt">余额：%1$d 钻石</string>
+    <string name="gift_price_fmt">%1$d 钻石</string>
+    <string name="gift_send">赠送</string>
+    <string name="gift_select_hint">请选择礼物</string>
+    <string name="gift_send_fmt">赠送 %1$s（%2$d 钻石）</string>
+    <string name="gift_sent_toast">赠送成功</string>
+
+    <string name="state_idle">请输入标题并创建直播间</string>
+    <string name="state_previewing">预览中，点击下方「开始推流」</string>
+    <string name="state_connecting">正在连接服务器…</string>
+    <string name="state_pushing">推流中</string>
+    <string name="state_retrying">连接失败，正在重连…</string>
+    <string name="state_failed">推流失败</string>
+    <string name="state_ended">直播已结束</string>
+    <string name="state_loading">加载中…</string>
+    <string name="state_room_ended">直播已结束</string>
+    <string name="state_room_not_found">房间不存在</string>
+    <string name="state_play_error">播放失败，请重试</string>
+    <string name="state_ws_disconnected">弹幕连接已断开，正在重连…</string>
+
+    <string name="demo_hint">演示账号：anchor01 / viewer01，密码 123456</string>
+    <string name="dialog_end_title">结束直播</string>
+    <string name="dialog_end_msg">确定要结束本次直播吗？</string>
+    <string name="logout_title">退出登录</string>
+    <string name="logout_confirm">确定退出登录吗？</string>
+    <string name="permission_needed">直播需要相机和麦克风权限，请在系统设置中开启</string>
+    <string name="toast_room_created">直播间已创建，请授权相机和麦克风</string>
+    <string name="toast_room_created_ready">直播间已创建，已进入预览，点击「开始推流」</string>
+    <string name="toast_need_title">请先输入直播间标题</string>
+    <string name="toast_ws_not_connected">弹幕未连接，请稍后再试</string>
+    <string name="toast_danmaku_empty">弹幕不能为空</string>
+</resources>

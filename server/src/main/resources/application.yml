@@ -1,0 +1,31 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: webcast-server
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:webcast}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USER:webcast}
+    password: ${DB_PASSWORD:change_me}
+  jackson:
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt-secret: ${JWT_SECRET:dev-only-change-me-please-32-bytes-min}
+  jwt-expire-hours: ${JWT_EXPIRE_HOURS:168}
+  media-host: ${MEDIA_HOST:127.0.0.1}
+  srs-rtmp-port: ${SRS_RTMP_PORT:1935}
+  srs-http-port: ${SRS_HTTP_PORT:8080}
+  srs-api: ${SRS_API:http://127.0.0.1:1985}
+  unpublish-grace-seconds: ${UNPUBLISH_GRACE_SECONDS:10}
+  room-create-timeout-minutes: ${ROOM_CREATE_TIMEOUT_MINUTES:30}
+
+logging:
+  level:
+    com.example.webcast: INFO

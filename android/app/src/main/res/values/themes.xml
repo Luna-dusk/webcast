@@ -1,0 +1,22 @@
+<resources>
+    <style name="Theme.Webcast" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:statusBarColor">@color/bar_dark</item>
+        <item name="android:navigationBarColor">@color/bar_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@drawable/bg_page_base</item>
+    </style>
+
+    <!-- 「我的」页面弹窗：白色主题 -->
+    <style name="Theme.Webcast.LightDialog" parent="Theme.Material3.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/profile_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/profile_bg</item>
+        <item name="colorOnSurface">@color/profile_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/profile_text_secondary</item>
+        <item name="android:textColorPrimary">@color/profile_text_primary</item>
+        <item name="android:textColorSecondary">@color/profile_text_secondary</item>
+    </style>
+</resources>

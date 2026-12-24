@@ -1,0 +1,40 @@
+<resources>
+    <color name="brand">#FE2C55</color>
+    <color name="brand_light">#FF5C7A</color>
+    <!-- 灰黑半透明：叠在 windowBackground 的深灰渐变上 -->
+    <color name="bg_dark">#B317171D</color>
+    <color name="bg_dark_2">#CC1C1C24</color>
+    <color name="bg_dark_3">#CC14141A</color>
+    <color name="bar_dark">#FF17171D</color>
+    <color name="card_dark">#CC1E1E28</color>
+    <color name="input_dark">#E62A2A36</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9A9AA8</color>
+    <color name="text_tertiary">#6F6F7C</color>
+    <color name="blue_notice">#58C7FF</color>
+    <color name="nickname_blue">#9AD8FF</color>
+    <color name="anchor_pink">#FF8FA3</color>
+    <color name="gift_gold">#FFC94D</color>
+    <color name="gift_orange">#FF9F43</color>
+    <color name="live_red">#FE2C55</color>
+    <color name="placeholder">#CC22222E</color>
+    <color name="placeholder_dark">#CC22222E</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="scrim">#CC000000</color>
+    <color name="white_20">#33FFFFFF</color>
+    <color name="white_10">#1AFFFFFF</color>
+    <color name="black_50">#80000000</color>
+    <color name="black_70">#B3000000</color>
+    <color name="divider_dark">#22FFFFFF</color>
+
+    <!-- 「我的」白色主题 -->
+    <color name="profile_bg">#FFFFFFFF</color>
+    <color name="profile_text_primary">#FF16161C</color>
+    <color name="profile_text_secondary">#FF7A7A88</color>
+    <color name="profile_text_tertiary">#FFA8A8B4</color>
+    <color name="profile_card">#FFF6F6FA</color>
+    <color name="profile_input">#FFF1F1F6</color>
+    <color name="profile_divider">#FFECECF1</color>
+    <color name="profile_pill">#FFF2F2F6</color>
+</resources>

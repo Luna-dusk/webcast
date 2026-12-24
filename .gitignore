@@ -1,0 +1,19 @@
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+
+# 服务端 / 部署敏感配置
+deploy/.env
+deploy/mysql-data/
+server/target/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store

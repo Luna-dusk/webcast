@@ -1,0 +1,33 @@
+services:
+  srs:
+    image: ossrs/srs:6
+    container_name: srs
+    restart: unless-stopped
+    # 镜像默认命令用 conf/docker.conf，这里指定加载挂载进去的 conf/srs.conf（含 http_hooks / HLS 配置）
+    command: ["./objs/srs", "-c", "conf/srs.conf"]
+    ports:
+      - "1935:1935"     # RTMP
+      - "8080:8080"     # HTTP-FLV / HLS
+      - "127.0.0.1:1985:1985"   # SRS HTTP API，仅本机访问
+    volumes:
+      - ./srs.conf:/usr/local/srs/conf/srs.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux 下让容器能回调宿主机上的后端
+
+  mysql:
+    image: mysql:8.0
+    container_name: webcast-mysql
+    restart: unless-stopped
+    # 与后端 Asia/Shanghai 时区保持一致，避免 CURRENT_TIMESTAMP 差 8 小时
+    command: ["--default-time-zone=+08:00"]
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_DATABASE: webcast
+      MYSQL_USER: webcast
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root}
+    ports:
+      - "127.0.0.1:3306:3306"   # 只给本机访问
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
