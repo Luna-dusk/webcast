@@ -21,7 +21,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 FFMPEG = os.environ.get("FFMPEG_BIN", "/home/violet/.local/webcast-tools/ffmpeg/bin/ffmpeg")
 CAMERA = os.environ.get("CAMERA_DEV", "/dev/video0")
-FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+# 音频默认采集宿主机麦克风（PulseAudio/PipeWire 默认输入源），可用环境变量覆盖
+AUDIO_INPUT = os.environ.get("MIC_INPUT", "default")
 LOG_FILE = "/tmp/host_pusher_agent_ffmpeg.log"
 HOST = os.environ.get("AGENT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("AGENT_PORT", "18999"))
@@ -43,10 +44,10 @@ def start_push(push_url):
     stop_push()
     # 允许从摄像头真尺寸采集再缩放，MJPEG 保证 USB 带宽充足（30fps）
     cmd = [
-        FFMPEG, "-hide_banner", "-loglevel", "warning", "-re",
+        FFMPEG, "-hide_banner", "-loglevel", "warning",
         "-f", "v4l2", "-input_format", "mjpeg", "-video_size", "640x480", "-framerate", "15",
-        "-i", CAMERA,
-        "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100",
+        "-re", "-i", CAMERA,
+        "-f", "pulse", "-i", AUDIO_INPUT,
         # 干净的直播画面：仅做尺寸缩放，不叠加任何文字/时钟水印
         "-vf", "scale=480:360,setsar=1",
         "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency",

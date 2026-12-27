@@ -1,75 +1,104 @@
 # Webcast 直播 APP
 
-Android 原生直播 App 课程设计工程骨架：主播端 RTMP 推流、观众端 HLS 拉流、WebSocket 弹幕、Spring Boot 业务后端、SRS 流媒体服务器。
+基于 Android 原生 + Spring Boot + SRS 的全栈直播项目（综合实训二 · 题目八），实现了从账号登录、开播推流、低延迟拉流观看到弹幕、礼物、关注互动的完整闭环，已完成 Docker 部署、Android 14 模拟器联调与真机双机联调。
 
-完整架构与实施说明见 [docs/直播APP架构方案.md](docs/直播APP架构方案.md)。
+## ✨ 功能特性
 
-## 当前进度（2026-12-15 骨架已搭好）
+- **账号与身份**：注册 / 登录，BCrypt 密码加密 + JWT 鉴权；支持修改用户名与昵称；启动自动预置演示账号。
+- **直播广场**：仿抖音暗色首页，卡片内嵌实时流预览；支持「推荐 / 关注」切换、下拉刷新、关注 / 取消关注主播。
+- **主播开播**：摄像头预览与 RTMP 推流（RootEncoder）、权限申请与拒绝重试、开播状态按钮反馈、返回确认；主播端专属「我的直播间」可实时看弹幕、收礼物横幅、查看在线人数；模拟器自动接入电脑摄像头推流助手。
+- **观众拉流**：优先 HTTP-FLV 低延迟拉流（起播缓冲 600 ms、最大缓冲 1500 ms），HLS 兜底；返回键 / 切后台处理、断流 10 秒宽限期、结束直播自动释放房间。
+- **实时互动**：WebSocket 弹幕（主播粉色徽标 / 观众蓝色徽标、先落库再广播、500 ms 限流、50 字上限、指数退避重连）、进房欢迎提示与「xxx 来了」、9 种礼物打赏（余额扣款落库 + 全房间横幅广播）、观看人数实时统计。
+- **个人中心**：白色主题「我的」页面，展示账号信息与钻石余额（初始 999999 钻），支持资料编辑与退出登录。
+- **流媒体安全与运维**：SRS `on_publish` / `on_unpublish` HTTP 回调校验推流 token 并同步房间状态；未开播超时自动清理定时任务。
 
-- [x] 目录结构、`.gitignore`、README
-- [x] `deploy/`：`docker-compose.yml`、`srs.conf`、`init.sql`、`.env.example`
-- [x] `server/`：Spring Boot 3.5.16 后端骨架（JWT 登录/注册、房间 CRUD、SRS 回调、WebSocket 弹幕、在线人数、限流、定时清理）；`mvn package` 编译通过，`JwtUtilTest` 3 项通过
-- [x] `android/`：Android 工程骨架（登录/注册、直播间列表、主播开播、观众观看、弹幕、WebSocket 重连、ExoPlayer、RootEncoder）；`assembleDebug` 编译通过，生成 `app-debug.apk`
-- [x] 本地端到端联调（预编译 SRS 6 + 便携 MariaDB 10.11 + Android 14 模拟器）：登录/列表/HLS 观看/弹幕双向/模拟器推流/结束释放/10 秒断流宽限全部验证通过，详见 [docs/本地联调记录.md](docs/本地联调记录.md)，截图在 [docs/screenshots/](docs/screenshots/)
-- [x] `deploy/docker-compose.yml` 实测通过（已安装 Docker 29.1.3 + Compose v2.40.3；srs + mysql 容器、SRS 回调、HLS/FLV、WebSocket、10 秒宽限均验证；期间修复了 SRS 默认命令和 MySQL 时区两个坑，见联调记录第 5 节）
-- [x] Android 14 模拟器补充回归（Docker Compose 栈）：注册新主播、权限弹窗拒绝/重试/允许、推流、返回键确认、列表下拉刷新、HLS 观看、弹幕、断流宽限全部通过，见联调记录第 6 节
-- [x] 仿抖音暗色 UI 改版 + 新功能：直播卡片/关注 tab/我的（账号信息）；账户余额 999999 钻石；礼物打赏（爱心 1 钻起共 9 种礼物，扣款落库 + WS 广播 + 横幅）；关注/取消关注/我的关注/关注 tab 过滤；进房蓝色欢迎提示与「xxx 来了」；全部在模拟器验证通过，见联调记录第 7 节
-- [x] 界面细节二轮：首页卡片内嵌直播预览播放；「我的」支持修改账户名（用户名+昵称，`PUT /api/users/me`）；底部导航去图标只留文字并放大；背景改灰黑半透明渐变（联调记录第 8 节）
-- [x] 真机双机联调（2026-12-24）：Android 真机（OPPO PKB110 / Android 17）作为观众端，电脑作主播端（ffmpeg 摄像头推流 + Android 模拟器主播端），同一热点下注册/登录/列表/HLS 观看/弹幕双向/礼物/关注/断流宽限全部跑通，见联调记录第 9 节
-- [x] 开播页反馈优化 + 电脑摄像头透传（2026-12-24）：创建中/已创建/预览/推流中按钮文案与置灰状态区分明显；模拟器 `-camera-back webcam0` 透传电脑摄像头，手机端观看真实动态画面（联调记录第 9.4 节）
-- [x] 主播端直播间页面（2026-12-24）：开播后显示「我的直播间」（主播信息/观看人数/弹幕聊天区/底部弹幕输入/礼物横幅），复用观众端 WebSocket 与 ChatAdapter；观众弹幕、主播弹幕、礼物、人数双机验证通过（联调记录第 9.5 节）
-- [x] 修复主播端预览黑屏（2026-12-24）：去掉 `SurfaceView` 的黑色 `background`，避免 View 层背景盖住独立 Surface 上的摄像头预览；模拟器窗口和 `adb screencap` 均可看到实时画面（联调记录第 9.6 节）
-- [x] 「我的」页面白色主题（2026-12-24）：白底/深色文字/浅灰卡片与胶囊按钮，修改账户名与退出确认弹窗同步白底，切到「我的」时底部导航栏与系统栏变白底深色图标；首页保持原暗色不变（联调记录第 10 节）
-- [ ] 真机作为主播端（摄像头方向/厂商 ROM 权限差异）仍待补测（主播端目前用 Android 模拟器验证）
-- [ ] 剩余可选：点赞/回放/榜单（用户已说明榜单不用做）
+## 🏗️ 系统架构
 
-## 目录结构
+```text
+ 主播端 (Android / 电脑 ffmpeg)                观众端 (Android 真机 / 模拟器)
+        │  RTMP 推流 (1935)                          ▲  HTTP-FLV / HLS 拉流 (8080)
+        ▼                                            │
+ ┌─────────────────────┐   on_publish / on_unpublish 回调
+ │  SRS 6 流媒体服务器  │ ──────────────────────────────┐
+ │  转封装 FLV / HLS   │                                ▼
+ └─────────────────────┘                   ┌───────────────────────────┐
+        ▲                                  │  Spring Boot 后端 (8081)    │
+        └──────── RTMP ────────────────────│  REST API + WebSocket 弹幕  │
+                                           │  JWT 鉴权 / 礼物 / 关注     │
+        业务与消息通道 (HTTP REST + WS)      └─────────────┬─────────────┘
+   客户端 ◄──────────────────────────────────────────────┤ MyBatis-Plus
+                                                          ▼
+                                               ┌───────────────────┐
+                                               │ MySQL 8 (3306)    │
+                                               │ 用户/房间/弹幕/关注│
+                                               │ /礼物记录         │
+                                               └───────────────────┘
+```
+
+两条通道相互独立：
+- **媒体流通道**：RTMP 推流 → SRS → HTTP-FLV（主用）/ HLS（兜底）。
+- **业务与消息通道**：HTTP REST（Retrofit / OkHttp，JWT 鉴权）+ WebSocket 长连接（弹幕、人数、上下播、礼物、进房广播）。
+
+## 🛠️ 技术栈
+
+| 模块 | 技术选型 |
+|---|---|
+| Android 客户端 | Java、compileSdk 35 / minSdk 24 / targetSdk 34、Media3 (ExoPlayer)、RootEncoder、Retrofit 2 + OkHttp、Material Components |
+| 后端服务 | Java 17、Spring Boot 3.5.16、Spring WebSocket、MyBatis-Plus、MySQL 8、JJWT、Spring Security Crypto (BCrypt)、Maven |
+| 流媒体与部署 | SRS 6（RTMP / HTTP-FLV / HLS / http_hooks）、Docker Compose、FFmpeg（电脑摄像头/麦克风推流助手） |
+
+## 📂 目录结构
 
 ```text
 webcast/
-├── docs/直播APP架构方案.md   # 架构方案（需求、选型、设计、计划、注意事项）
-├── deploy/                    # SRS + MySQL 部署配置
-│   ├── docker-compose.yml
-│   ├── srs.conf
-│   ├── init.sql
-│   └── .env.example
-├── server/                    # Spring Boot 3 后端（端口 8081）
+├── android/                 # Android Studio 工程（Java）
+│   └── app/src/main/        # UI（home / golive / watch / profile）、网络、WebSocket、推流封装
+├── server/                  # Spring Boot 后端
 │   ├── pom.xml
-│   └── src/main/java/com/example/webcast/...
-└── android/                   # Android Studio 工程（Java）
-    ├── settings.gradle
-    ├── build.gradle
-    └── app/src/main/...
+│   └── src/main/
+│       ├── java/com/example/webcast/  # controller / service / mapper / entity / ws / task / config
+│       └── resources/application.yml  # 支持环境变量覆盖数据源、JWT、媒体地址
+├── deploy/                  # 流媒体与数据库部署
+│   ├── docker-compose.yml   # SRS 6 + MySQL 8 一键启动
+│   ├── srs.conf             # 容器内 SRS 配置（含 http_hooks、http_remux、HLS）
+│   ├── srs.local.conf       # 无 Docker 时本机直跑 SRS 的配置
+│   ├── init.sql             # 5 张核心表建表脚本（t_user / t_room / t_danmaku / t_follow / t_gift_record）
+│   ├── .env.example         # 环境变量模板（复制为 .env，勿提交）
+│   └── host_pusher_agent.py # 电脑摄像头 + 麦克风推流助手（供模拟器主播端调用）
+└── docs/                    # 架构方案、联调记录、答辩资料与运行截图
 ```
 
-## 快速开始
+## 🚀 快速开始
 
-### 1. 部署 SRS + MySQL
+### 环境准备
+- JDK 17、Maven 3.9+
+- Docker + Docker Compose v2（或本机直装 SRS 6 与 MySQL 8）
+- Android Studio（Android SDK 35），真机需与电脑处于同一局域网
+
+### 1. 启动 SRS 与 MySQL
 
 ```bash
 cd deploy
-cp .env.example .env        # 修改密码（.env 不进 git）
+cp .env.example .env        # 按需修改 DB_PASSWORD / MYSQL_ROOT_PASSWORD（.env 不会进 git）
 docker compose up -d
-docker logs -f srs
+docker compose ps
 ```
 
-> 本机已安装 Docker（`docker.io` 29.1.3 + `docker-compose-v2` 2.40.3），并在 `/etc/docker/daemon.json` 配置了镜像加速（`docker.m.daocloud.io` 等）。`violet` 已加入 `docker` 组：重新登录后可直接 `docker`/`docker compose`，当前会话可用 `sg docker -c "docker compose up -d"` 或 `sudo docker ...`。
+> **无 Docker 方案**：可直接运行 `srs -c deploy/srs.local.conf`（回调指向 `127.0.0.1:8081`），数据库用本地 MySQL/MariaDB 执行 `deploy/init.sql` 建库建表。详见 [docs/本地联调记录.md](docs/本地联调记录.md)。
 
-> 没有 Docker 时也可本机直跑 SRS：`srs -c deploy/srs.local.conf`（回调地址指向 `127.0.0.1:8081`）；数据库可用便携 MariaDB/MySQL，建表脚本同为 `deploy/init.sql`。本次联调即用这种方式，见 [docs/本地联调记录.md](docs/本地联调记录.md)。
-
-端口：RTMP `1935`、SRS HTTP（HLS/FLV）`8080`、SRS API `1985`（仅内网）、后端 `8081`、MySQL `3306`（仅本机）。
+端口分配：RTMP `1935`、HTTP-FLV / HLS `8080`、SRS API `1985`（仅本机）、后端 `8081`、MySQL `3306`（仅本机）。
 
 ### 2. 启动后端
 
-需要 JDK 17 + Maven。
-
 ```bash
 cd server
-export DB_PASSWORD=change_me          # 与 deploy/.env 一致
-export JWT_SECRET=your-own-secret-at-least-32-bytes
-export MEDIA_HOST=192.168.1.100       # 手机能访问到的服务器/电脑 IP
+export DB_PASSWORD=change_me          # 与 deploy/.env 中的 DB_PASSWORD 保持一致
+export JWT_SECRET=please-change-me-to-a-random-string-at-least-32-bytes
+export MEDIA_HOST=192.168.1.100       # 改成手机能访问到的电脑/服务器局域网 IP
 mvn spring-boot:run
 ```
+
+如需调整数据库地址/账号或 JWT 有效期，还可设置 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USER`、`JWT_EXPIRE_HOURS` 等环境变量（见 `server/src/main/resources/application.yml`）。
 
 启动后自动创建演示账号：
 
@@ -78,47 +107,82 @@ mvn spring-boot:run
 | `anchor01` | `123456` | 主播（可开播） |
 | `viewer01` | `123456` | 观众 |
 
-自测：`curl -X POST http://127.0.0.1:8081/api/auth/login -H 'Content-Type: application/json' -d '{"username":"viewer01","password":"123456"}'`
+自测登录：
+```bash
+curl -X POST http://127.0.0.1:8081/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"viewer01","password":"123456"}'
+```
 
-### 3. 运行 Android 工程
+### 3. 配置并运行 Android 客户端
 
-用 Android Studio 打开 `android/` 目录，或在 `android/local.properties` 中配置：
+用 Android Studio 打开 `android/` 目录，在 `android/local.properties`（不进 git）中配置：
 
 ```properties
 sdk.dir=/path/to/Android/Sdk
-# 真机填电脑/服务器局域网 IP；模拟器访问宿主机用 10.0.2.2
+# 真机填电脑/服务器局域网 IP；模拟器单独使用时可填 10.0.2.2
 API_BASE_URL=http://192.168.1.100:8081/
 WS_BASE_URL=ws://192.168.1.100:8081/
 ```
 
-然后 `./gradlew assembleDebug` 或直接 Run。
+然后点击 Run 或执行 `./gradlew assembleDebug` 生成 APK。Gradle wrapper 已配置腾讯云镜像，国内下载更快。
 
-> Gradle wrapper 已指向腾讯云镜像（`mirrors.cloud.tencent.com/gradle`），国内下载更快；如果网络环境不同，可改回 `services.gradle.org`。
-> 本机调试用的工具链装在 `~/.local/webcast-tools/`（JDK 17、Maven 3.9.16、Gradle 8.10.2、Android SDK 35），未加入仓库。
+> **模拟器使用电脑摄像头开播（可选）**：Android 模拟器内 QEMU 默认以未压缩 YUYV 采集摄像头，USB 带宽受限易卡顿。可在电脑端启动推流助手，配合 `adb reverse tcp:18999 tcp:18999`，App 检测到模拟器会自动切换到电脑推流模式（主播页回显拉流画面）：
+> ```bash
+> export FFMPEG_BIN=/path/to/ffmpeg
+> python3 deploy/host_pusher_agent.py   # 默认监听 127.0.0.1:18999，采集 /dev/video0 + PulseAudio 默认麦克风
+> ```
 
 ### 4. 媒体链路自测（不依赖 App）
 
 ```bash
-# 先调用 POST /api/rooms 拿到带 token 的 pushUrl，或临时关闭 srs.conf 的 http_hooks
+# 先用主播账号调用 POST /api/rooms 拿到带 token 的 pushUrl，再替换下方地址
 ffmpeg -re -f lavfi -i testsrc2=size=640x360:rate=15 -f lavfi -i sine=frequency=440:sample_rate=44100 \
   -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -b:v 600k -g 30 \
   -c:a aac -b:a 64k -f flv "rtmp://192.168.1.100:1935/live/room_1?token=xxxx"
 
-ffplay http://192.168.1.100:8080/live/room_1.flv
-ffplay http://192.168.1.100:8080/live/room_1.m3u8
+ffplay http://192.168.1.100:8080/live/room_1.flv     # HTTP-FLV 低延迟拉流
+ffplay http://192.168.1.100:8080/live/room_1.m3u8    # HLS 拉流
 ```
 
-## 接口约定
+## 📡 接口概览
 
-- 统一响应：`{"code":0,"msg":"ok","data":...}`；鉴权头 `Authorization: Bearer <jwt>`。
-- REST：`/api/auth/register`、`/api/auth/login`、`/api/users/me`、`/api/rooms`、`/api/rooms/{id}`、`/api/rooms/{id}/end`、`/api/rooms/{id}/danmaku`。
-- WebSocket：`ws://{host}:8081/ws/live?token={jwt}&roomId={id}`，消息 `{"type":"danmaku|viewer_count|room_status|error","data":{...}}`。
-- SRS 回调：`POST /api/srs/hooks/on_publish`、`POST /api/srs/hooks/on_unpublish`，返回 `{"code":0}` 放行。
+统一响应格式：`{"code":0,"msg":"ok","data":...}`；除登录/注册/SRS 回调外需携带请求头 `Authorization: Bearer <jwt>`。
 
-详细字段见架构方案第 5 章。
+| 模块 | 接口 |
+|---|---|
+| 认证 | `POST /api/auth/register`、`POST /api/auth/login` |
+| 用户与关注 | `GET /api/users/me`、`PUT /api/users/me`、`GET /api/users/me/following`、`POST /api/users/{id}/follow`、`DELETE /api/users/{id}/follow` |
+| 直播间与弹幕 | `GET /api/rooms`、`POST /api/rooms`、`GET /api/rooms/{id}`、`POST /api/rooms/{id}/end`、`GET /api/rooms/{id}/danmaku`、`POST /api/rooms/{id}/danmaku` |
+| 礼物 | `GET /api/gifts`、`POST /api/rooms/{id}/gifts` |
+| SRS 回调 | `POST /api/srs/hooks/on_publish`、`POST /api/srs/hooks/on_unpublish`（返回 `{"code":0}` 放行） |
 
-## 注意
+- **WebSocket 地址**：`ws://{host}:8081/ws/live?token={jwt}&roomId={id}`
+- **服务端下行消息类型**：`danmaku`、`viewer_count`、`room_status`、`join`、`gift`，以及定向发送的 `error`。
 
-- 不要提交 `deploy/.env`、`android/local.properties`、签名文件、数据库密码等敏感信息。
-- 服务器带宽有限（1–3 Mbps 云服务器只够 1–3 个观众）；演示优先局域网（电脑跑 SRS + 手机热点）。
-- 推流端演示用真机最真实；Android 模拟器的 `virtualscene` 摄像头是一张静态 3D 房间图（流是实时的，但画面不动），想用电脑摄像头给模拟器可加 `-camera-back webcam0`（`emulator -webcam-list` 查看可用摄像头）。
+字段细节与流程设计见 [docs/直播APP架构方案.md](docs/直播APP架构方案.md)。
+
+## 📸 运行截图
+
+部分联调实测截图（完整 39 张见 [docs/screenshots/](docs/screenshots/)）：
+
+| 首页与卡片预览 | 观看与进房提示 | 礼物面板与横幅 |
+|---|---|---|
+| ![首页](docs/screenshots/20_new_home_feed.png) | ![观看](docs/screenshots/21_new_watch_welcome.png) | ![礼物](docs/screenshots/23_new_gift_sent_banner.png) |
+
+| 主播开播推流 | 主播直播间（弹幕/礼物） | 个人中心（白色主题） |
+|---|---|---|
+| ![开播](docs/screenshots/34_dual_emulator_golive_webcam_pushing.png) | ![主播间](docs/screenshots/36_dual_emulator_anchor_gift_banner.png) | ![我的](docs/screenshots/37_white_profile_anchor.png) |
+
+## 📚 文档索引
+
+- [docs/直播APP架构方案.md](docs/直播APP架构方案.md)：需求拆解、技术选型、数据库与接口设计
+- [docs/本地联调记录.md](docs/本地联调记录.md)：Docker、模拟器、真机双机联调全过程与踩坑记录
+- [docs/五大功能讲解稿-按功能顺序.md](docs/五大功能讲解稿-按功能顺序.md)：五大核心功能「功能 → 逻辑 → 代码」讲解稿
+- [docs/答辩问答-核心功能实现详解.md](docs/答辩问答-核心功能实现详解.md) / [docs/答辩源码阅读清单.md](docs/答辩源码阅读清单.md)：答辩问答与源码导读
+
+## ⚠️ 注意事项
+
+- **敏感信息**：切勿提交 `deploy/.env`、`android/local.properties`、签名文件（`*.jks` / `*.keystore`）或真实数据库密码；生产部署务必修改默认密码与 `JWT_SECRET`。
+- **网络与带宽**：SRS 的 `http_hooks` 容器回调依赖 `host.docker.internal`（Linux 已在 compose 中配置 `host-gateway`）。云服务器带宽 1–3 Mbps 仅够 1–3 个观众同时观看，演示建议用局域网（电脑跑服务 + 手机连同一热点）。
+- **待补测项**：真机作为主播端的摄像头方向与厂商 ROM 权限差异尚未补测（主播端已在模拟器 + 电脑摄像头链路验证）。

@@ -41,6 +41,9 @@ public class HomeActivity extends AppCompatActivity {
                     .hide(profileFragment)
                     .commit();
         } else {
+
+
+               
             Fragment f1 = getSupportFragmentManager().findFragmentByTag("home");
             Fragment f2 = getSupportFragmentManager().findFragmentByTag("profile");
             if (f1 instanceof LiveFeedFragment) liveFeedFragment = (LiveFeedFragment) f1;
