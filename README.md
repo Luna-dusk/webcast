@@ -1,4 +1,4 @@
-# Webcast 直播 APP（综合实训二 · 题目八）
+# Webcast 直播 APP
 
 Android 原生直播 App 课程设计工程骨架：主播端 RTMP 推流、观众端 HLS 拉流、WebSocket 弹幕、Spring Boot 业务后端、SRS 流媒体服务器。
 
